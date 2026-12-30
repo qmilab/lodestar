@@ -43,7 +43,7 @@ export const CONSERVATIVE_TOOL_DEFAULTS: ToolContractDefaults = {
  * inputs exactly once against this schema; per the kernel's
  * documented invariant we do not re-parse downstream.
  */
-const MCPToolInputsSchema = z.record(z.unknown())
+const MCPToolInputsSchema = z.record(z.string(), z.unknown())
 
 /**
  * Lodestar tool-name regex: `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$`.

@@ -161,7 +161,7 @@ export const VectorMatchSchema = z
       .boolean()
       .describe("true if the chunk text exceeded the per-chunk character cap and was trimmed"),
     metadata: z
-      .record(z.unknown())
+      .record(z.string(), z.unknown())
       .optional()
       .describe("operator-selected metadata columns for the chunk, if any"),
   })

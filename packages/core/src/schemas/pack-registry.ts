@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { utcDateTime } from "./iso-datetime.js"
 import { PackIndexPublisherKeySchema } from "./pack-index.js"
 import { PackSourceRefSchema } from "./probe-pack.js"
 
@@ -127,7 +128,7 @@ export const PackLockEntrySchema = z
       .describe(
         "sha-256 hex of the canonical manifest that verified — the binding to trusted bytes.",
       ),
-    added_at: z.string().datetime().describe("When this pin was recorded (ISO 8601)."),
+    added_at: utcDateTime().describe("When this pin was recorded (ISO 8601)."),
   })
   .describe("A recorded, verified pack pin.")
 export type PackLockEntry = z.infer<typeof PackLockEntrySchema>

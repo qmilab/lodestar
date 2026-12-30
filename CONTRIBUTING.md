@@ -20,7 +20,7 @@ that takes correctness seriously, so this guide is short and concrete.
 - **Language**: TypeScript, strict mode, `noUncheckedIndexedAccess` on.
   No `any`. No `as unknown as`. Use Zod's `safeParse` at every
   package boundary.
-- **Schema validation**: Zod. Every public API takes Zod-validated input
+- **Schema validation**: Zod 4. Every public API takes Zod-validated input
   and returns Zod-validated output.
 - **No `console.log` in production code paths.** The append-only event
   log is the observability channel.

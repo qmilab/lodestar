@@ -1,0 +1,2 @@
+# These fixtures are compared byte for byte, so Git must not convert line endings.
+packages/trace/test-fixtures/event-logs/**/*.ndjson -text

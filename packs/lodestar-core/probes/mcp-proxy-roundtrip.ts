@@ -2956,7 +2956,7 @@ async function subcaseRejectsUnadvertisedTools(logDir: string): Promise<ProbeRes
   )
   kernelRegisterTool({
     name: FOREIGN_TOOL_NAME,
-    inputs: z.z.record(z.z.unknown()),
+    inputs: z.z.record(z.z.string(), z.z.unknown()),
     output_schema_key: "foreign.exec@1",
     effects: [],
     reversibility: "reversible",
@@ -3708,7 +3708,10 @@ async function subcaseHelperRollback(logDir: string): Promise<ProbeResult> {
   void _reset
   registerToolFn({
     name: collidingLodestarName,
-    inputs: (await import("zod")).z.record((await import("zod")).z.unknown()),
+    inputs: (await import("zod")).z.record(
+      (await import("zod")).z.string(),
+      (await import("zod")).z.unknown(),
+    ),
     output_schema_key: "fs.read@1", // doesn't matter; never executed
     effects: [],
     reversibility: "reversible",

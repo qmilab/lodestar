@@ -34,7 +34,7 @@ export const MCPToolResultObservationSchema = z.object({
   /** The fully-qualified Lodestar tool name, e.g. "mcp.filesystem.read_file". */
   tool_name: z.string(),
   /** Original arguments the wrapped agent supplied. Untyped — downstream validates. */
-  args: z.record(z.unknown()),
+  args: z.record(z.string(), z.unknown()),
   /** The downstream server's name as declared in proxy config. */
   downstream_server: z.string(),
   /** Whether the downstream marked this result as an error. */
@@ -117,7 +117,7 @@ export const MCPToolResultObservationSchema = z.object({
         .object({
           type: z.literal("unknown"),
           original_type: z.string(),
-          raw: z.unknown(),
+          raw: z.unknown().optional(),
         })
         .catchall(z.unknown()),
     ]),

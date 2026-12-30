@@ -58,7 +58,7 @@ export const GovernMessageSchema = z
     type: z.literal("govern"),
     id: z.number().int(),
     tool: z.string().min(1),
-    args: z.record(z.unknown()).default({}),
+    args: z.record(z.string(), z.unknown()).default({}),
     /** Optional caller-supplied label echoed back for tracing; ignored by gating. */
     correlation_id: z.string().optional(),
   })
@@ -86,7 +86,7 @@ export const ToolResultMessageSchema = z
     type: z.literal("tool_result"),
     id: z.number().int(),
     /** Structured tool output — recorded as `tool_result`-quality evidence. */
-    output: z.unknown(),
+    output: z.unknown().optional(),
     /** Any untrusted document content the tool surfaced — `external_document`. */
     documents: z.array(ToolResultDocumentSchema).default([]),
   })

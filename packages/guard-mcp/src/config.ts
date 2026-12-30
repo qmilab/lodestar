@@ -34,7 +34,7 @@ export const DownstreamServerConfigSchema = z.object({
    * sandboxing affordance: secrets in the proxy's env stay in the
    * proxy.
    */
-  env: z.record(z.string()).optional(),
+  env: z.record(z.string(), z.string()).optional(),
   /** Working directory for the downstream process. Defaults to the proxy's cwd. */
   cwd: z.string().optional(),
 })
@@ -235,7 +235,9 @@ export const ApprovalsConfigSchema = z.object({
    * key and forbids `allow_unsigned` (the superRefine below). See
    * {@link ApprovalChannelConfigSchema}.
    */
-  channel: ApprovalChannelConfigSchema.optional(),
+  // Unwrapped first: the shared schema carries a default, and in zod 4 a default
+  // inside `.optional()` fills an absent key instead of leaving it absent.
+  channel: ApprovalChannelConfigSchema.unwrap().optional(),
 })
 export type ApprovalsConfig = z.infer<typeof ApprovalsConfigSchema>
 
@@ -394,7 +396,7 @@ export const ProxyConfigSchema = z
           "name would map their tools to the same `mcp.<name>.<tool>` namespace " +
           "and make tool_defaults ownership + audit trail ambiguous",
       }),
-    tool_defaults: z.record(ToolContractDefaultsSchema).default({}),
+    tool_defaults: z.record(z.string(), ToolContractDefaultsSchema).default({}),
     /**
      * Where the firewall's belief/claim/evidence stores live. Omitted (or
      * `{ backend: "memory" }`) means in-memory, single-session — the

@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { SignatureSchema } from "./actor.js"
+import { utcDateTime } from "./iso-datetime.js"
 
 /**
  * Verification badges (ADR-0020, #89) — the registry's second trust axis.
@@ -127,7 +128,7 @@ const badgeBase = {
     .describe(
       "The attesting authority's signer id. Must equal signature.signer_id and be in the operator-pinned attester-key set for the badge to be trusted.",
     ),
-  issued_at: z.string().datetime().describe("When the attestation was issued (ISO 8601)."),
+  issued_at: utcDateTime().describe("When the attestation was issued (ISO 8601)."),
   // A badge is by definition signed — `signature` is REQUIRED (unlike a manifest,
   // which has an allow_unsigned path). An on-disk file with no signature is not a
   // badge; the verifier surfaces it as malformed rather than parsing it loosely.

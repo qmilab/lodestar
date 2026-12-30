@@ -552,3 +552,9 @@ The options we rejected, each with a one-line reason.
   verify-if-present (an unbound legacy resolution still resolves; a require-binding opt-in is
   deferred), and the hash can confirm guesses of low-entropy inputs to whoever already sees the
   request. Implemented with probe `approved-action-cannot-be-substituted`. **Status: Accepted.**
+- [ADR-0043](0043-zod-4-and-recorded-data-compatibility.md) — move to **zod 4** (GHSA-mrhx-c7xc-m3w5 has
+  no 3.x fix) and TypeScript 5.9.3 (older compilers emit a corrupt `guard-mcp` declaration file from
+  zod 4's types), released as **0.7.0**. zod 4 would have refused logs that published releases write, so
+  untyped fields stay optional and the timestamp grammar is now ours, pinned by logs written by 0.4.0,
+  0.5.0 and 0.6.0. The upgrade does **not** bound untrusted input: no Lodestar array sets `.max()`.
+  **Status: Accepted.**

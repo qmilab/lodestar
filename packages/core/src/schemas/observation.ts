@@ -25,7 +25,7 @@ export type ObservationTrust = z.infer<typeof ObservationTrustSchema>
 export const ObservationSchema = z.object({
   id: z.string(),
   schema: z.string().describe("registry key, e.g. 'git.status@1'"),
-  payload: z.unknown(),
+  payload: z.unknown().optional(),
   source: z.object({
     tool: z.string(),
     invocation_id: z.string(),

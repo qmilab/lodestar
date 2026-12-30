@@ -16,8 +16,8 @@ export const RevisionSchema = z.object({
   changes: z.array(
     z.object({
       field: z.string(),
-      old_value: z.unknown(),
-      new_value: z.unknown(),
+      old_value: z.unknown().optional(),
+      new_value: z.unknown().optional(),
     }),
   ),
   triggered_by: z.string().describe("actor_id or event_id"),

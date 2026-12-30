@@ -36,8 +36,8 @@ export type DataSensitivityForAction = z.infer<typeof DataSensitivityForActionSc
  */
 export const ActionPreconditionSchema = z.object({
   check_id: z.string().describe("e.g. 'git.head_unchanged'"),
-  parameters: z.unknown(),
-  expected_at_approval: z.unknown(),
+  parameters: z.unknown().optional(),
+  expected_at_approval: z.unknown().optional(),
   must_revalidate_at_execution: z.boolean(),
 })
 export type ActionPrecondition = z.infer<typeof ActionPreconditionSchema>
@@ -130,7 +130,7 @@ export const ActionSchema = z.object({
   decision_id: z.string().optional().describe("optional link to the deciding context"),
   intent: z.string(),
   tool: z.string().describe("tool registry key, e.g. 'git.push'"),
-  inputs: z.unknown().describe("validated against the tool's input schema"),
+  inputs: z.unknown().optional().describe("validated against the tool's input schema"),
   contract: ActionContractSchema,
   phase: ActionPhaseSchema,
   approval: ApprovalEventSchema.optional(),

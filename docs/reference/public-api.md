@@ -5,7 +5,7 @@ is the explicit contract on top of it: which exported surfaces external
 integrators can pin against, and which may still move.
 
 **The rule.** A **stable** export changes shape only with a minor version
-bump and a CHANGELOG entry — never in a patch release. An **experimental**
+bump and a [CHANGELOG](https://github.com/qmilab/lodestar/blob/main/CHANGELOG.md) entry — never in a patch release. An **experimental**
 export may change in any release. Everything not listed here is
 experimental by default. The `public-api-surface` probe (in
 `packs/lodestar-core/`) imports every declared-stable symbol and pins its
@@ -77,6 +77,9 @@ May change in any release; pin at your own risk:
 
 ## Notes for integrators
 
+- Exported schemas are **zod 4** objects since 0.7.0. Compose them only with your
+  own zod 4 schemas. Code that just calls functions and uses the exported types can
+  stay on any zod version.
 - The event log is the source of truth; every read-side surface here is a
   pure projection over `EventEnvelope[]`. If a projection lacks something,
   read the envelopes.
