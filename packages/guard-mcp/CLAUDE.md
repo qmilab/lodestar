@@ -215,6 +215,10 @@ Cognitive Core. The resulting event log is renderable by
    upstream face are deferred. The downstream client side uses
    stdio (spawning the downstream MCP server as a child process).
    HTTP comes in a later batch when the deployment story needs it.
+   The SDK (`^1.32.3`) refuses any message over about 10 MiB and closes
+   that connection. An oversized downstream result fails its call and
+   every later call to that server; an oversized agent request ends the
+   session as `guard.session.failed`, never `guard.session.ended`.
 
 7. **One proxy, one wrapped agent, one event log.** The proxy is
    not multi-tenant. Multi-tenancy is out of scope here — it would be a
