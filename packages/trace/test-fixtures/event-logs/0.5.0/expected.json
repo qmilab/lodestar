@@ -1,0 +1,16 @@
+{
+  "session_id": "session-03a66cee-aa1d-4281-8d9d-3be88239f2ad",
+  "events": 48,
+  "projection_sizes": {
+    "actor_ids": 1,
+    "observations": 3,
+    "claims": 4,
+    "evidence_sets": 4,
+    "beliefs": 4,
+    "decisions": 0,
+    "actions": 4,
+    "transitions": 8,
+    "cognitive_summaries": 3,
+    "raw_events": 48
+  }
+}
