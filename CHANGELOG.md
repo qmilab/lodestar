@@ -29,9 +29,12 @@ Releases up to 0.6.0 are described in the
 - **Approvals can be bound to the operation the approver was shown** (ADR-0042). A
   bound resolution is refused by a verifier older than 0.7.0. Unbound resolutions
   and existing signatures are unaffected.
-- **The MCP proxy refuses a single downstream message over 10 MiB.** The call fails,
-  and that server's connection stays closed until the proxy restarts. The limit comes
-  from the MCP SDK (1.30 and later), so a fresh install of 0.6.0 may already have it.
+- **The MCP proxy refuses any single message over about 10 MiB.** The limit comes from
+  the MCP SDK (1.30 and later), so a fresh install of 0.6.0 may already have it.
+  - From a downstream server, the call fails and that server's connection stays closed
+    until the proxy restarts. The recorded failure names the limit.
+  - From the agent, the whole session ends. It is recorded as `guard.session.failed`
+    and the proxy exits 1, where 0.6.0 recorded a normal end and exited 0.
 
 ### Security
 

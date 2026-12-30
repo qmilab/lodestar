@@ -7,6 +7,7 @@ import {
   type Tool as MCPTool,
 } from "@modelcontextprotocol/sdk/types.js"
 import type { CallToolResultLike } from "./policy-result.js"
+import { transportErrorText } from "./transport-error.js"
 
 /**
  * Handler the upstream face delegates `tools/call` requests to.
@@ -49,6 +50,14 @@ export class UpstreamServer {
   protected readonly closePromise: Promise<void>
   /** Listener installed on `stdin` so we can detach it in `stop()`. */
   private stdinEndHandler?: () => void
+  private stopping = false
+  private lastTransportError?: string
+  /**
+   * Why the transport closed itself, or `undefined` when the agent disconnected or
+   * `stop()` was called. The SDK closes the connection on a message over its size
+   * limit, which must not be recorded as the agent finishing normally.
+   */
+  failure?: string
 
   constructor(
     /** Tool definitions to advertise to the wrapped agent, names already namespaced. */
@@ -114,16 +123,29 @@ export class UpstreamServer {
     //      the transport handler ends up calling; on the rest, the
     //      wrapped transport handler covers us. Both paths resolve
     //      the same idempotent promise, so double-resolve is fine.
+    // An EOF never fires `onclose` (see below), so a close we did not ask for is
+    // the transport giving up. It reports the reason through `onerror` first.
+    // `onerror` alone is not a failure: a malformed line reports one and the
+    // connection carries on.
+    this.server.onerror = (error) => {
+      this.lastTransportError = transportErrorText(error)
+    }
+    const onClosed = () => {
+      if (!this.stopping) {
+        this.failure ??= `connection to the agent closed: ${this.lastTransportError ?? "unknown transport error"}`
+      }
+      this.closeResolver()
+    }
     await this.server.connect(this.transport)
     const sdkInstalledOnClose = this.transport.onclose
     this.transport.onclose = () => {
       try {
         sdkInstalledOnClose?.()
       } finally {
-        this.closeResolver()
+        onClosed()
       }
     }
-    this.server.onclose = () => this.closeResolver()
+    this.server.onclose = onClosed
     // Codex round 6: the SDK's StdioServerTransport does NOT fire
     // `onclose` when stdin EOFs naturally — it only fires on
     // explicit `transport.close()`. When the parent MCP client
@@ -158,6 +180,7 @@ export class UpstreamServer {
   }
 
   async stop(): Promise<void> {
+    this.stopping = true
     // Cleanup is gated on the existence of underlying resources
     // rather than the `started` flag. If `server.connect()` rejects
     // after `this.server` / `this.transport` have been assigned but

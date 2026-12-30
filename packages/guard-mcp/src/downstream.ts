@@ -5,6 +5,7 @@ import {
 } from "@modelcontextprotocol/sdk/client/stdio.js"
 import type { CallToolResult, Tool as MCPTool } from "@modelcontextprotocol/sdk/types.js"
 import type { DownstreamServerConfig } from "./config.js"
+import { transportErrorText } from "./transport-error.js"
 
 /**
  * One connection to a downstream MCP server. The proxy spawns the
@@ -19,6 +20,12 @@ export class DownstreamConnection {
   private transport?: StdioClientTransport
   private tools: MCPTool[] = []
   private started = false
+  /**
+   * The first transport error since the latest call began. The SDK reports here why it
+   * is closing, then fails calls with only "Connection closed". First, not last: while
+   * it closes it still parses leftover bytes, and each of those reports an error too.
+   */
+  private transportError?: string
 
   constructor(
     /** Operator-supplied config block from the proxy config file. */
@@ -55,6 +62,9 @@ export class DownstreamConnection {
       ...(this.config.cwd !== undefined ? { cwd: this.config.cwd } : {}),
     })
     this.client = new Client(this.clientInfo)
+    this.client.onerror = (error) => {
+      this.transportError ??= transportErrorText(error)
+    }
     await this.client.connect(this.transport)
     // Drain ALL pages of tools/list. MCP servers can paginate their
     // tool catalog via `nextCursor`; capturing only the first page
@@ -85,8 +95,18 @@ export class DownstreamConnection {
     if (!this.client) {
       throw new Error(`DownstreamConnection '${this.config.name}': not started`)
     }
-    const result = await this.client.callTool({ name, arguments: args })
-    return result as CallToolResult
+    if (this.client.transport !== undefined) this.transportError = undefined
+    try {
+      return (await this.client.callTool({ name, arguments: args })) as CallToolResult
+    } catch (error) {
+      // The message is recorded as the action's failure reason. Once the connection
+      // is gone, say why, so an oversized result does not look like a crashed server.
+      if (this.client.transport !== undefined || this.transportError === undefined) throw error
+      const message = error instanceof Error ? error.message : String(error)
+      throw new Error(`${message} (transport error: ${this.transportError})`, {
+        cause: error,
+      })
+    }
   }
 
   /**

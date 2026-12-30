@@ -1,6 +1,6 @@
 /**
  * A minimal stdio MCP server that misbehaves on request, for
- * `src/downstream-limits.test.ts`. Hand-written JSON-RPC, because a real SDK
+ * `src/transport-limits.test.ts`. Hand-written JSON-RPC, because a real SDK
  * server would refuse to send these results.
  */
 interface Request {
