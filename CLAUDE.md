@@ -727,7 +727,7 @@ research/
 
 - **Runtime and package manager:** Bun. Not Node, not pnpm.
 - **Language:** TypeScript, strict mode.
-- **Schema validation:** Zod. Every public API takes Zod-validated input and returns Zod-validated output.
+- **Schema validation:** Zod 4 (`^4.6.6`). Untyped object fields are `z.unknown().optional()` and timestamps use core's `iso-datetime.ts`, so recorded logs keep parsing (ADR-0043). Every public API takes Zod-validated input and returns Zod-validated output.
 - **Persistence:** PostgreSQL for structured state, NDJSON for the event log, optional pgvector for memory embeddings.
 - **HTTP:** Elysia where HTTP is needed.
 - **Tracing:** OpenTelemetry GenAI semantic conventions.

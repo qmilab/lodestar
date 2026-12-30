@@ -1,0 +1,49 @@
+# Changelog
+
+Changes to the published `@qmilab/lodestar-*` packages. Lodestar is pre-1.0: a
+**minor** release may break a stable export and says so here; a patch release does
+not (see [Public API stability](docs/reference/public-api.md)).
+
+Releases up to 0.6.0 are described in the
+[GitHub releases](https://github.com/qmilab/lodestar/releases).
+
+## Unreleased (0.7.0)
+
+### Breaking
+
+- **All packages now require zod 4 (`^4.6.6`).** Every zod 3 release is affected by
+  [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), and no
+  3.x fix exists. You are affected if you:
+  - **combine an exported schema with your own**, such as
+    `z.object({ claim: ClaimSchema })`. With zod 3 this no longer compiles and can
+    throw at runtime.
+  - **register a custom tool or observation schema.** `inputs` and registry schemas
+    must be zod 4 schemas to typecheck.
+  - **match on zod error text.** The wording changed: `Required` is now
+    `Invalid input: expected string, received undefined`.
+
+  If you only call functions and use the exported types, no change is needed. Your
+  own code can stay on zod 3 beside Lodestar's copy.
+- **Number fields are stricter.** Integer fields refuse values beyond 2^53, and
+  number fields refuse `Infinity`.
+- **Approvals can be bound to the operation the approver was shown** (ADR-0042). A
+  bound resolution is refused by a verifier older than 0.7.0. Unbound resolutions
+  and existing signatures are unaffected.
+
+### Added
+
+- `ApprovalRequest` can carry `action_type` and `inputs_hash`, and
+  `lodestar approve list` shows the tool and its full inputs (ADR-0042, #179).
+- `lodestar report <session> --taint <belief_id>` shows everything that depended on
+  a belief (#182).
+
+### Unchanged
+
+- Event logs written by 0.4.0, 0.5.0 and 0.6.0 read, hash and project as before, and
+  the `EventEnvelope` and `Observation` types are the same.
+
+### Known limitation
+
+- The zod upgrade removes the vulnerable version but does not limit the size of
+  untrusted input. zod's fix applies to arrays that declare a maximum length, and
+  Lodestar's schemas do not declare one yet.
