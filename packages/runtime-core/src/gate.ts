@@ -2048,7 +2048,7 @@ export class RuntimeGate {
 
 // ── module-level helpers ─────────────────────────────────────────────────────
 
-const passthroughArgsSchema = z.record(z.unknown())
+const passthroughArgsSchema = z.record(z.string(), z.unknown())
 
 /**
  * The wall-clock budget for one poll's channel fetch: the SMALLER of the time left

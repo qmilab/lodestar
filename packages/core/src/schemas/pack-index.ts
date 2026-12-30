@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { SignatureSchema } from "./actor.js"
+import { utcDateTime } from "./iso-datetime.js"
 import { PackBadgeKindSchema } from "./pack-badge.js"
 import { PackSourceRefSchema } from "./probe-pack.js"
 
@@ -174,9 +175,7 @@ export const PackIndexSchema = z
       .describe(
         "The index publisher's signer id. Present on a signed index; the verifier requires it equal signature.signer_id and be in the operator-pinned index_publisher_keys set.",
       ),
-    generated_at: z
-      .string()
-      .datetime()
+    generated_at: utcDateTime()
       .optional()
       .describe("When the index was generated (ISO 8601). Bound by the signature when present."),
     signature: SignatureSchema.optional().describe(

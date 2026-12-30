@@ -30,13 +30,13 @@ export const RuntimeToolResultObservationSchema = z.object({
   /** The governed tool name, e.g. "search_web" or "write_file". */
   tool_name: z.string(),
   /** Original arguments the agent supplied. Untyped — the tool owns its schema. */
-  args: z.record(z.unknown()),
+  args: z.record(z.string(), z.unknown()),
   /**
    * The structured tool output the hook returned. Recorded as `tool_result`
    * evidence: it is the record of what the call reported, trustworthy as a fact
    * *about the call*. Permissive shape — the contents are tool-specific.
    */
-  output: z.unknown(),
+  output: z.unknown().optional(),
   /**
    * Document-style content the tool surfaced (file contents, fetched pages,
    * anything the planner would parse for facts). Recorded as `external_document`

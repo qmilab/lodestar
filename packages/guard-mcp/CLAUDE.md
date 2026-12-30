@@ -367,7 +367,7 @@ startup. The mapping is:
 | MCP tool field | Lodestar Tool field | Source |
 | --- | --- | --- |
 | `name` | `name` (as `mcp.<server>.<tool>`) | namespaced at registration |
-| `inputSchema` | `inputs` (as `z.record(z.unknown())`) | passthrough; downstream re-validates |
+| `inputSchema` | `inputs` (as `z.record(z.string(), z.unknown())`) | passthrough; downstream re-validates |
 | n/a | `output_schema_key` | always `mcp.tool_result@1` |
 | `annotations.destructive_hint` (untrusted) | `reversibility` | config override or conservative default |
 | `annotations.read_only_hint` (untrusted) | `effects`, `permissions`, `sandbox` | config override or conservative default |

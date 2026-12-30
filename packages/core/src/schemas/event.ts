@@ -51,7 +51,12 @@ export const EventEnvelopeSchema = z.object({
   logical_clock: z.number().int().nonnegative(),
   causal_parent_ids: z.array(z.string()),
   payload_hash: z.string().describe("sha-256 hex"),
-  payload: z.unknown(),
+  // `.optional()` is load-bearing. JSON drops an `undefined` payload, so existing
+  // logs contain envelopes with no `payload` key. zod 3 read a bare `z.unknown()`
+  // field as optional; zod 4 requires the key, and the reader parses every line, so
+  // one such event would make its whole log unreadable. Every `z.unknown()` object
+  // field in core is written this way for the same reason (ADR-0043).
+  payload: z.unknown().optional(),
   versions: EventVersionsSchema,
   signature: SignatureSchema.optional(),
 })

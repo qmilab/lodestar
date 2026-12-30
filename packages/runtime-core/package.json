@@ -51,9 +51,9 @@
     "@qmilab/lodestar-memory-firewall": "workspace:*",
     "@qmilab/lodestar-cognitive-core": "workspace:*",
     "@qmilab/lodestar-guard": "workspace:*",
-    "zod": "^3.23.8"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
-    "typescript": "5.6.3"
+    "typescript": "5.9.3"
   }
 }

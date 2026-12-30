@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { offsetDateTime } from "./iso-datetime.js"
 
 /**
  * Sensitivity of content. Affects retrieval, explanation generation,
@@ -31,7 +32,7 @@ export const PredicateSchema = z
   .object({
     subject: z.string(),
     relation: z.string(),
-    object: z.unknown(),
+    object: z.unknown().optional(),
   })
   .describe("Structured form of a claim suitable for queries")
 export type Predicate = z.infer<typeof PredicateSchema>
@@ -39,7 +40,7 @@ export type Predicate = z.infer<typeof PredicateSchema>
 /**
  * ISO 8601 timestamp string.
  */
-export const TimestampSchema = z.string().datetime({ offset: true })
+export const TimestampSchema = offsetDateTime()
 export type Timestamp = z.infer<typeof TimestampSchema>
 
 /**

@@ -49,9 +49,9 @@
     "@qmilab/lodestar-core": "workspace:*",
     "@qmilab/lodestar-action-kernel": "workspace:*",
     "@qmilab/lodestar-adapter-sql": "workspace:*",
-    "zod": "^3.23.8"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
-    "typescript": "5.6.3"
+    "typescript": "5.9.3"
   }
 }

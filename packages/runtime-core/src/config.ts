@@ -112,7 +112,9 @@ export const ApprovalsConfigSchema = z.object({
    * channel additionally requires a pinned key and forbids `allow_unsigned` (the
    * superRefine below). See {@link ApprovalChannelConfigSchema}.
    */
-  channel: ApprovalChannelConfigSchema.optional(),
+  // Unwrapped first: the shared schema carries a default, and in zod 4 a default
+  // inside `.optional()` fills an absent key instead of leaving it absent.
+  channel: ApprovalChannelConfigSchema.unwrap().optional(),
 })
 export type ApprovalsConfig = z.infer<typeof ApprovalsConfigSchema>
 
@@ -192,7 +194,7 @@ export const RuntimeGateConfigSchema = z
      * only when the hook is fully trusted).
      */
     tool_exec_timeout_ms: z.number().int().min(0).default(120_000),
-    tool_defaults: z.record(ToolContractDefaultsSchema).default({}),
+    tool_defaults: z.record(z.string(), ToolContractDefaultsSchema).default({}),
     persistence: PersistenceConfigSchema.optional(),
   })
   .superRefine((config, ctx) => {
