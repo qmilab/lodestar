@@ -5,8 +5,11 @@ import {
   ActionSchema,
   type EventEnvelope,
   EventEnvelopeSchema,
+  NpmPackSourceSchema,
   type Observation,
   ObservationSchema,
+  PACK_INDEX_SPEC_VERSION,
+  type PackIndex,
   PackIndexSchema,
   PackLockEntrySchema,
   PredicateSchema,
@@ -14,6 +17,9 @@ import {
   RevisionSchema,
   SecurityScanBadgeSchema,
   TimestampSchema,
+  generateEd25519KeyPair,
+  signPackIndex,
+  verifyPackIndexSignature,
 } from "../index.js"
 
 /**
@@ -143,5 +149,46 @@ describe("timestamps", () => {
   test.each(utcOnly)("%s accepts every UTC form and no offset", (_name, schema) => {
     expect(utc.filter((value) => !schema.safeParse(value).success)).toEqual([])
     expect([...offset, ...invalid].filter((value) => schema.safeParse(value).success)).toEqual([])
+  })
+})
+
+describe("a signed index", () => {
+  // The loader verifies the parsed document, so a parse that rewrites any value
+  // breaks a valid signature. zod 4's `.url()` trims.
+  test.each(["https://registry.example/", " https://registry.example/ "])(
+    "still verifies after parsing with registry %j",
+    (registry) => {
+      const { publicKeyPem, privateKeyPem } = generateEd25519KeyPair()
+      const index: PackIndex = {
+        index_version: PACK_INDEX_SPEC_VERSION,
+        packs: [
+          {
+            name: "demo-pack",
+            version: "1.0.0",
+            source: {
+              type: "npm",
+              package: "demo-pack",
+              version: "1.0.0",
+              integrity: `sha512-${"A".repeat(86)}==`,
+              registry,
+            },
+            coverage_areas: [],
+            invariants: [],
+          },
+        ],
+        publisher_id: "publisher",
+      }
+      const signature = signPackIndex(index, { publisherId: "publisher", privateKeyPem, at: AT })
+      const parsed = PackIndexSchema.parse(JSON.parse(JSON.stringify({ ...index, signature })))
+      expect(parsed).toStrictEqual({ ...index, signature })
+      verifyPackIndexSignature(parsed, {
+        authorizedIndexPublisherKeys: new Map([["publisher", publicKeyPem]]),
+        makeError: (message) => new Error(message),
+      })
+    },
+  )
+
+  test.each(["", "not a url", "registry.example"])("rejects registry %j", (registry) => {
+    expect(NpmPackSourceSchema.shape.registry.safeParse(registry).success).toBe(false)
   })
 })

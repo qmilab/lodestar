@@ -24,6 +24,8 @@ on both versions over about 18,000 generated inputs found:
 - **`.datetime()` is narrower.** It refuses `+0530` and times without seconds.
 - **A default inside `.optional()` now fills an absent key.** An omitted
   `approvals.channel` came back as `{ kind: "file" }`.
+- **`.url()` trims.** An npm pack source sits inside a signed index that is verified
+  after parsing, so a trimmed registry URL breaks a valid signature.
 - **Numbers.** `.int()` refuses values beyond 2^53 and `z.number()` refuses
   `Infinity`.
 
@@ -37,10 +39,13 @@ inside a type argument. That breaks consumers even with `skipLibCheck`. 5.8.3 an
 1. Require `zod ^4.6.6` and build with TypeScript 5.9.3.
 2. **Recorded data keeps parsing as it did.** Untyped object fields are
    `z.unknown().optional()`, which also keeps the inferred types (`payload?:
-   unknown`). Timestamps use a pattern we own, equal to zod 3.25's. The two host configs unwrap the channel default before making it optional.
-   This preserves the locked v0.2 schema; it does not change it.
+   unknown`). Timestamps use a pattern we own, equal to zod 3.25's. Registry URLs
+   are checked but never rewritten. The two host configs unwrap the channel default
+   before making it optional. This preserves the locked v0.2 schema; it does not
+   change it.
 3. Accept zod's number changes. JSON cannot carry `Infinity`, and an integer beyond
-   2^53 has already lost precision.
+   2^53 has already lost precision. The approval channel's `endpoint` is also
+   trimmed; it is configuration, never signed or recorded.
 4. Pin the result with logs written by the published 0.4.0, 0.5.0 and 0.6.0
    packages, checked for reading, hashes, projection and byte-identical rewriting.
 5. Release it as **0.7.0**. Exported schemas are zod 4 objects, which breaks anyone

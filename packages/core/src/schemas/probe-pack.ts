@@ -85,9 +85,12 @@ export const NpmPackSourceSchema = z
       .describe(
         "SRI integrity hash the downloaded tarball must match (the pin). Compared both against the registry's advertised integrity and the bytes actually downloaded.",
       ),
+    // Checked without `.url()`, which in zod 4 also trims the value. A pack source
+    // sits inside signed indexes that are verified after parsing, so a rewritten
+    // value would break a valid signature (ADR-0043).
     registry: z
       .string()
-      .url()
+      .refine((value) => URL.canParse(value), "Invalid url")
       .optional()
       .describe("Registry base URL. Defaults to the public npm registry when absent."),
   })
