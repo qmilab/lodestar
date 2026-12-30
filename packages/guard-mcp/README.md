@@ -57,7 +57,7 @@ For every `tools/call` the wrapped agent makes:
 bun add @qmilab/lodestar-guard-mcp
 ```
 
-This package has a runtime peer on `@modelcontextprotocol/sdk` ≥ 1.29.
+This package has a runtime peer on `@modelcontextprotocol/sdk` ≥ 1.32.3.
 
 ## Quick start
 

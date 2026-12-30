@@ -20,7 +20,7 @@
     "@qmilab/lodestar-adapter-git": "workspace:*",
     "@qmilab/lodestar-guard-mcp": "workspace:*",
     "@qmilab/lodestar-trace": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@modelcontextprotocol/server-filesystem": "^2026.1.14",
     "zod": "^4.6.6"
   },

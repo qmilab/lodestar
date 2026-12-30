@@ -51,7 +51,7 @@
     "@qmilab/lodestar-memory-firewall": "workspace:*",
     "@qmilab/lodestar-cognitive-core": "workspace:*",
     "@qmilab/lodestar-guard": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^4.6.6"
   },
   "devDependencies": {

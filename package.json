@@ -67,7 +67,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
-    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@types/bun": "latest",
     "typescript": "5.9.3",
     "zod": "^4.6.6",
