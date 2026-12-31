@@ -29,6 +29,18 @@ Releases up to 0.6.0 are described in the
 - **Approvals can be bound to the operation the approver was shown** (ADR-0042). A
   bound resolution is refused by a verifier older than 0.7.0. Unbound resolutions
   and existing signatures are unaffected.
+- **The MCP proxy refuses any single message over about 10 MiB.** The limit comes from
+  the MCP SDK (1.30 and later), so a fresh install of 0.6.0 may already have it.
+  - From a downstream server, the call fails and that server's connection stays closed
+    until the proxy restarts. The recorded failure names the limit.
+  - From the agent, the whole session ends. It is recorded as `guard.session.failed`
+    and the proxy exits 1, where 0.6.0 recorded a normal end and exited 0.
+
+### Security
+
+- `@qmilab/lodestar-guard-mcp` now requires `@modelcontextprotocol/sdk` `^1.32.3`.
+  With earlier versions, a 0.6 MB malformed tool result from a downstream server could
+  use over 1 GB of memory in the proxy.
 
 ### Added
 
@@ -45,5 +57,6 @@ Releases up to 0.6.0 are described in the
 ### Known limitation
 
 - The zod upgrade removes the vulnerable version but does not limit the size of
-  untrusted input. zod's fix applies to arrays that declare a maximum length, and
-  Lodestar's schemas do not declare one yet.
+  untrusted input to Lodestar's own schemas. zod's fix applies to arrays that declare a
+  maximum length, and ours do not declare one yet. Tool results reaching the MCP proxy
+  are limited by the MCP SDK, as described above.

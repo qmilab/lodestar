@@ -849,7 +849,9 @@ export class MCPProxy {
 
   /**
    * Resolves when the upstream transport closes (because the wrapped
-   * agent disconnected) or when `stop()` is called. The CLI awaits
+   * agent disconnected) or when `stop()` is called. Rejects when the
+   * transport closed itself on an error, such as an oversized request:
+   * the session failed, and the agent did not choose to leave. The CLI awaits
    * this after `start()` so the process stays alive as long as the
    * wrapped agent is connected; in-process callers (probes, the
    * `claude-code-wrapped` example) can ignore it.
@@ -857,6 +859,7 @@ export class MCPProxy {
   async waitUntilClosed(): Promise<void> {
     if (this.upstream === undefined) return
     await this.upstream.waitUntilClosed()
+    if (this.upstream.failure !== undefined) throw new Error(this.upstream.failure)
   }
 
   /**
@@ -1947,7 +1950,8 @@ export class MCPProxy {
   }
 
   /**
-   * Stop the proxy gracefully: emit `guard.session.ended`, stop
+   * Stop the proxy gracefully: emit `guard.session.ended` (or
+   * `guard.session.failed` when the upstream transport failed), stop
    * the upstream transport, then stop each downstream connection.
    * Safe to call multiple times.
    */
@@ -1963,9 +1967,11 @@ export class MCPProxy {
       // finally block still tears down the upstream + downstreams
       // + tool registrations.
       try {
-        await this.emit("guard.session.ended", {
-          ended_at: new Date().toISOString(),
-        })
+        const failure = this.upstream?.failure
+        const at = new Date().toISOString()
+        await (failure === undefined
+          ? this.emit("guard.session.ended", { ended_at: at })
+          : this.emit("guard.session.failed", { reason: failure, at }))
       } catch {
         // best-effort
       }
