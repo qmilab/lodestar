@@ -28,10 +28,13 @@ Releases up to 0.6.0 are described in the
   own code can stay on zod 3 beside Lodestar's copy.
 - **Number fields are stricter.** Integer fields refuse values beyond 2^53, and
   number fields refuse `Infinity`.
-- **Approvals are bound to the operation the approver was shown** (ADR-0042).
-  - `lodestar approve grant` needs `--expect-hash` for a request opened by a 0.7.0
-    host. Without it the grant is refused, and the command prints the value to use.
-    Update any script that grants approvals.
+- **Approvals can be bound to the operation the approver was shown** (ADR-0042).
+  - The 0.7.0 `lodestar approve grant` needs `--expect-hash` for a request opened by a
+    0.7.0 host. Without it the grant is refused, and the command prints the value to
+    use. Update any script that grants approvals.
+  - **Upgrade the approver tools as well as the host.** A 0.7.0 host still accepts an
+    unbound approval from older or custom tools, which does not show that the approver
+    saw the operation.
   - A bound resolution is refused by a verifier older than 0.7.0. Unbound resolutions
     and existing signatures are unaffected.
   - The runtime gate refuses to resume a held action when the log has conflicting
