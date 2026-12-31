@@ -1,13 +1,15 @@
 # Changelog
 
-Changes to the published `@qmilab/lodestar-*` packages. Lodestar is pre-1.0: a
-**minor** release may break a stable export and says so here; a patch release does
-not (see [Public API stability](docs/reference/public-api.md)).
+Changes to the published `@qmilab/lodestar-*` packages. The `lodestar-*` packages on
+PyPI are released at the same version, and are listed here only when they change.
+
+Lodestar is pre-1.0: a **minor** release may break a stable export and says so here;
+a patch release does not (see [Public API stability](docs/reference/public-api.md)).
 
 Releases up to 0.6.0 are described in the
 [GitHub releases](https://github.com/qmilab/lodestar/releases).
 
-## Unreleased (0.7.0)
+## 0.7.0
 
 ### Breaking
 
@@ -26,9 +28,14 @@ Releases up to 0.6.0 are described in the
   own code can stay on zod 3 beside Lodestar's copy.
 - **Number fields are stricter.** Integer fields refuse values beyond 2^53, and
   number fields refuse `Infinity`.
-- **Approvals can be bound to the operation the approver was shown** (ADR-0042). A
-  bound resolution is refused by a verifier older than 0.7.0. Unbound resolutions
-  and existing signatures are unaffected.
+- **Approvals are bound to the operation the approver was shown** (ADR-0042).
+  - `lodestar approve grant` needs `--expect-hash` for a request opened by a 0.7.0
+    host. Without it the grant is refused, and the command prints the value to use.
+    Update any script that grants approvals.
+  - A bound resolution is refused by a verifier older than 0.7.0. Unbound resolutions
+    and existing signatures are unaffected.
+  - The runtime gate refuses to resume a held action when the log has conflicting
+    records for it. It used to take the latest one.
 - **The MCP proxy refuses any single message over about 10 MiB.** The limit comes from
   the MCP SDK (1.30 and later), so a fresh install of 0.6.0 may already have it.
   - From a downstream server, the call fails and that server's connection stays closed
